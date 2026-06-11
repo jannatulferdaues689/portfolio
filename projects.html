@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects Section</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a0a0a;
+      color: #e8e8e8;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Cursor glow ── */
+    #cursor-glow {
+      pointer-events: none;
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(120,120,200,0.18) 0%, rgba(80,80,160,0.08) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: left 0.08s ease, top 0.08s ease;
+      z-index: 9999;
+      mix-blend-mode: screen;
+    }
+
+    /* ── Ambient static glows ── */
+    .ambient-glow {
+      pointer-events: none;
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      z-index: 0;
+      animation: floatGlow 8s ease-in-out infinite alternate;
+    }
+    .ambient-glow.g1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #3a2fff 0%, transparent 70%);
+      top: -120px; left: -100px;
+      animation-duration: 9s;
+    }
+    .ambient-glow.g2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #1a6fff 0%, transparent 70%);
+      bottom: 10%; right: -80px;
+      animation-duration: 11s;
+      animation-delay: -4s;
+    }
+    .ambient-glow.g3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #6a2fff 0%, transparent 70%);
+      top: 50%; left: 50%;
+      animation-duration: 13s;
+      animation-delay: -2s;
+      opacity: 0.12;
+    }
+
+    @keyframes floatGlow {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.15); }
+    }
+
+    /* ── Sparkle canvas ── */
+    #sparkle-canvas {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+    }
+
+    .projects-root {
+      padding: 5rem 2rem;
+      min-height: 100vh;
+    }
+
+    .projects-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .projects-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .projects-eyebrow::before,
+    .projects-eyebrow::after {
+      content: '';
+      width: 24px;
+      height: 0.5px;
+      background: #444;
+      display: block;
+    }
+
+    .projects-title {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #f0f0f0;
+      margin: 0 0 1rem;
+      line-height: 1.1;
+    }
+
+    .projects-subtitle {
+      font-size: 15px;
+      color: #888;
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .project-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      max-width: 1000px;
+      margin: 0 auto;
+      min-height: 420px;
+      border-bottom: 0.5px solid #1e1e1e;
+      position: relative;
+    }
+
+    .project-item:first-of-type {
+      border-top: 0.5px solid #1e1e1e;
+    }
+
+    .project-img-wrap {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .project-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(30%);
+      transition: filter 0.4s ease, transform 0.5s ease;
+    }
+
+    .project-item:hover .project-img-wrap img {
+      filter: grayscale(0%);
+      transform: scale(1.03);
+    }
+
+    .project-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.3) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .project-num {
+      position: absolute;
+      top: 1.25rem;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .project-item:nth-child(odd) .project-num  { right: 1.25rem; }
+    .project-item:nth-child(even) .project-num { left: 1.25rem; }
+
+    .project-content {
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #0d0d0d;
+      border-left: 0.5px solid #1e1e1e;
+      position: relative;
+    }
+
+    .project-item:nth-child(even) .project-content {
+      border-left: none;
+      border-right: 0.5px solid #1e1e1e;
+      order: -1;
+    }
+
+    .project-tag {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #b8a06a;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .project-name {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #f0f0f0;
+      margin: 0 0 1rem;
+      line-height: 1.2;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: #777;
+      line-height: 1.7;
+      margin: 0 0 2rem;
+      max-width: 340px;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #c9a84c;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: gap 0.2s ease;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .project-link:hover { gap: 14px; }
+
+    .project-link svg {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .project-link:hover svg { transform: translateX(3px); }
+
+    .project-meta {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 0.5px solid #1e1e1e;
+    }
+
+    .project-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .project-meta-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #444;
+    }
+
+    .project-meta-value {
+      font-size: 13px;
+      color: #aaa;
+      font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+      .project-item {
+        grid-template-columns: 1fr;
+        min-height: unset;
+      }
+
+      .project-img-wrap {
+        height: 240px;
+      }
+
+      .project-item:nth-child(even) .project-content {
+        order: unset;
+        border-right: none;
+        border-left: 0.5px solid #1e1e1e;
+      }
+
+      .project-item:nth-child(odd) .project-num,
+      .project-item:nth-child(even) .project-num {
+        right: 1.25rem;
+        left: unset;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Effects layers -->
+  <div id="cursor-glow"></div>
+  <canvas id="sparkle-canvas"></canvas>
+  <div class="ambient-glow g1"></div>
+  <div class="ambient-glow g2"></div>
+  <div class="ambient-glow g3"></div>
+
+  <div class="projects-root" style="position:relative;z-index:1;">
+
+    <div class="projects-header">
+      <p class="projects-eyebrow">Selected work</p>
+      <h1 class="projects-title">Projects</h1>
+      <p class="projects-subtitle">A collection of brand identities, digital experiences, and visual systems built with precision.</p>
+    </div>
+
+    <!-- Project 1 — image left -->
+    <div class="project-item">
+      <div class="project-img-wrap">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Monolith Branding" />
+        <div class="project-img-overlay"></div>
+      </div>
+      <div class="project-content">
+        <span class="project-num">01</span>
+        <p class="project-tag">Brand Identity</p>
+        <h2 class="project-name">Monolith Studio</h2>
+        <p class="project-desc">A complete visual identity system for an architecture studio — logotype, spatial typography, and a print-forward brand language grounded in brutalist principles.</p>
+        <a href="#" class="project-link">
+          View case study
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="project-meta">
+          <div class="project-meta-item"><span class="project-meta-label">Year</span><span class="project-meta-value">2025</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Scope</span><span class="project-meta-value">Identity, Print</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Deliverables</span><span class="project-meta-value">12 assets</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2 — image right -->
+    <div class="project-item">
+      <div class="project-img-wrap">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fit=crop&crop=face" alt="Volta Digital" />
+        <div class="project-img-overlay"></div>
+      </div>
+      <div class="project-content">
+        <span class="project-num">02</span>
+        <p class="project-tag">Web Design</p>
+        <h2 class="project-name">Volta Digital</h2>
+        <p class="project-desc">End-to-end product design for a fintech startup — from zero to launch in eight weeks. Motion-rich UI, design system, and developer-ready Figma components.</p>
+        <a href="#" class="project-link">
+          View case study
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="project-meta">
+          <div class="project-meta-item"><span class="project-meta-label">Year</span><span class="project-meta-value">2025</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Scope</span><span class="project-meta-value">UI, Design System</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Timeline</span><span class="project-meta-value">8 weeks</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3 — image left -->
+    <div class="project-item">
+      <div class="project-img-wrap">
+        <img src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=600&q=80" alt="Arbor Campaign" />
+        <div class="project-img-overlay"></div>
+      </div>
+      <div class="project-content">
+        <span class="project-num">03</span>
+        <p class="project-tag">Campaign</p>
+        <h2 class="project-name">Arbor Campaign</h2>
+        <p class="project-desc">A seasonal campaign for a sustainable lifestyle brand — art direction, photography briefing, and a cross-channel visual language spanning social, OOH, and packaging.</p>
+        <a href="#" class="project-link">
+          View case study
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="project-meta">
+          <div class="project-meta-item"><span class="project-meta-label">Year</span><span class="project-meta-value">2024</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Scope</span><span class="project-meta-value">Art Direction</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Channels</span><span class="project-meta-value">Social, OOH</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 4 — image right -->
+    <div class="project-item">
+      <div class="project-img-wrap">
+        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80" alt="Kōda Typeface" />
+        <div class="project-img-overlay"></div>
+      </div>
+      <div class="project-content">
+        <span class="project-num">04</span>
+        <p class="project-tag">Type Design</p>
+        <h2 class="project-name">Kōda Typeface</h2>
+        <p class="project-desc">A custom display typeface commissioned for a Tokyo restaurant group — condensed, high-contrast, with subtle ink-trap details that reference traditional woodblock printing.</p>
+        <a href="#" class="project-link">
+          View case study
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="project-meta">
+          <div class="project-meta-item"><span class="project-meta-label">Year</span><span class="project-meta-value">2024</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Scope</span><span class="project-meta-value">Custom Type</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Glyphs</span><span class="project-meta-value">340+</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 5 — image left -->
+    <div class="project-item">
+      <div class="project-img-wrap">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80" alt="Lumen Dashboard" />
+        <div class="project-img-overlay"></div>
+      </div>
+      <div class="project-content">
+        <span class="project-num">05</span>
+        <p class="project-tag">Product Design</p>
+        <h2 class="project-name">Lumen Dashboard</h2>
+        <p class="project-desc">Data-dense analytics interface for an energy management platform — information hierarchy, dark-mode-first design, and a custom charting language built for operational teams.</p>
+        <a href="#" class="project-link">
+          View case study
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 9h12M9 3l6 6-6 6" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="project-meta">
+          <div class="project-meta-item"><span class="project-meta-label">Year</span><span class="project-meta-value">2024</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Scope</span><span class="project-meta-value">UX, Data Viz</span></div>
+          <div class="project-meta-item"><span class="project-meta-label">Screens</span><span class="project-meta-value">28 screens</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    // ── Cursor glow follow ──
+    const glow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top  = e.clientY + 'px';
+    });
+
+    // ── Sparkle particles ──
+    const canvas = document.getElementById('sparkle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const particles = [];
+    let mx = W / 2, my = H / 2;
+    let lastSpawn = 0;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    function spawnSparkle(x, y) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.5 + Math.random() * 1.5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.8,
+        life: 1,
+        decay: 0.015 + Math.random() * 0.02,
+        size: 1.5 + Math.random() * 2.5,
+        hue: 200 + Math.random() * 60
+      });
+    }
+
+    // Ambient auto-sparkles that drift across the screen
+    function spawnAmbient() {
+      const x = Math.random() * W;
+      const y = Math.random() * H;
+      particles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -0.3 - Math.random() * 0.5,
+        life: 1,
+        decay: 0.006 + Math.random() * 0.008,
+        size: 1 + Math.random() * 2,
+        hue: 200 + Math.random() * 80,
+        ambient: true
+      });
+    }
+
+    let ambientTimer = 0;
+
+    function loop(ts) {
+      ctx.clearRect(0, 0, W, H);
+
+      // Spawn cursor sparkles
+      if (ts - lastSpawn > 30) {
+        spawnSparkle(mx, my);
+        spawnSparkle(mx + (Math.random()-0.5)*20, my + (Math.random()-0.5)*20);
+        lastSpawn = ts;
+      }
+
+      // Spawn ambient sparkles
+      if (ts - ambientTimer > 120) {
+        spawnAmbient();
+        ambientTimer = ts;
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+        ctx.save();
+        ctx.globalAlpha = p.life * (p.ambient ? 0.5 : 0.85);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+
+        // Star-like cross for cursor sparkles
+        if (!p.ambient) {
+          ctx.fillStyle = `hsl(${p.hue}, 80%, 90%)`;
+          ctx.fill();
+          // Cross lines
+          ctx.strokeStyle = `hsl(${p.hue}, 60%, 80%)`;
+          ctx.lineWidth = 0.5;
+          const s = p.size * 2.5 * p.life;
+          ctx.beginPath();
+          ctx.moveTo(p.x - s, p.y); ctx.lineTo(p.x + s, p.y);
+          ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x, p.y + s);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = `hsl(${p.hue}, 40%, 80%)`;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
